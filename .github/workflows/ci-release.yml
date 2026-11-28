@@ -1,0 +1,65 @@
+name: CI & Windows Release
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  build-release:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build standalone EXE with PyInstaller
+        run: >
+          pyinstaller --noconfirm --onefile --windowed --uac-admin
+          --name "RegionSync" --icon "assets/icon.ico"
+          --add-data "core;core" --add-data "ui;ui" --add-data "assets;assets"
+          main.py
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+
+      - name: Compile Windows Installer
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\RegionSync.iss'
+
+      - name: Publish Release Artifacts
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/RegionSync.exe
+            dist/RegionSync-Setup-*.exe
+          generate_release_notes: true

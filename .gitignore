@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+
+# Build & Installer Artifacts
+build/
+dist/
+*.spec
+*.egg-info/
+
+# Local User Data & Backups
+settings.json
+region_backup.json
+
+# Secrets, Agent Rules & Personal Files
+.env
+.env.*
+AGENTS.md
+CLAUDE.md
+.cursorrules
+.windsurfrules
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
