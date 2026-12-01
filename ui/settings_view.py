@@ -43,6 +43,7 @@ class SettingsView(ctk.CTkFrame):
         on_overlay_bg_change: Callable[[str], None],
         on_app_font_change: Callable[[int], None],
         on_overlay_font_change: Callable[[int], None],
+        on_check_update: Callable[[], None],
     ) -> None:
         super().__init__(
             master,
@@ -63,6 +64,7 @@ class SettingsView(ctk.CTkFrame):
         self._on_overlay_bg_change = on_overlay_bg_change
         self._on_app_font_change = on_app_font_change
         self._on_overlay_font_change = on_overlay_font_change
+        self._on_check_update = on_check_update
         self._overlay_bg_color = settings.overlay_bg_color
         self._app_font_size = settings.app_font_size
         self._overlay_font_size = settings.overlay_font_size
@@ -261,13 +263,29 @@ class SettingsView(ctk.CTkFrame):
             )
         )
 
+        footer_row = ctk.CTkFrame(self.scroll, fg_color="transparent")
+        footer_row.pack(fill="x", padx=8, pady=(8, 4))
+
+        self.check_update_btn = ctk.CTkButton(
+            footer_row,
+            text="",
+            command=self._on_check_update,
+            height=24,
+            corner_radius=7,
+            fg_color=COLORS["btn_secondary"],
+            hover_color=COLORS["btn_secondary_hover"],
+            text_color=COLORS["accent_cyan"],
+            font=ctk.CTkFont(family=FONT_FA, size=10, weight="bold"),
+        )
+        self.check_update_btn.pack(side="right")
+
         self.version_lbl = ctk.CTkLabel(
-            self.scroll,
-            text=f"RegionSync v{APP_VERSION} • mahdi-hp.ir",
+            footer_row,
+            text=f"v{APP_VERSION} • mahdi-hp.ir",
             font=ctk.CTkFont(family=FONT_UI, size=10),
             text_color=COLORS["text_muted"],
         )
-        self.version_lbl.pack(pady=(6, 4))
+        self.version_lbl.pack(side="left")
 
         self._city_display_to_tz: dict[str, str] = {}
         self.apply_language(settings.language, settings.clock_timezone)
@@ -462,6 +480,7 @@ class SettingsView(ctk.CTkFrame):
         self.custom_color_btn.configure(text=t(lang, "custom_color_btn"))
         self.app_font_lbl.configure(text=t(lang, "app_font_label"))
         self.ov_font_lbl.configure(text=t(lang, "overlay_font_label"))
+        self.check_update_btn.configure(text=t(lang, "check_update_btn"))
 
         self._city_display_to_tz.clear()
         display_values: list[str] = []

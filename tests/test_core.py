@@ -128,5 +128,30 @@ class TestSettingsAndTrayIcon(unittest.TestCase):
         self.assertEqual(img.mode, "RGBA")
 
 
+class TestUpdater(unittest.TestCase):
+    def test_version_comparison(self) -> None:
+        from core.updater import is_newer_version, parse_version
+
+        self.assertEqual(parse_version("v1.2.0"), (1, 2, 0))
+        self.assertTrue(is_newer_version("v1.3.0", "1.2.0"))
+        self.assertFalse(is_newer_version("1.2.0", "1.2.0"))
+        self.assertFalse(is_newer_version("v1.1.9", "1.2.0"))
+
+    def test_asset_selection_installed_vs_portable(self) -> None:
+        from core.updater import _pick_release_asset
+
+        assets = [
+            {"name": "RegionSync.exe", "browser_download_url": "https://example.com/RegionSync.exe", "size": 100},
+            {"name": "RegionSync-Setup-1.2.0.exe", "browser_download_url": "https://example.com/Setup.exe", "size": 200},
+        ]
+        name_inst, url_inst, _ = _pick_release_asset(assets, installed=True)
+        self.assertEqual(name_inst, "RegionSync-Setup-1.2.0.exe")
+        self.assertTrue(url_inst.endswith("Setup.exe"))
+
+        name_port, url_port, _ = _pick_release_asset(assets, installed=False)
+        self.assertEqual(name_port, "RegionSync.exe")
+        self.assertTrue(url_port.endswith("RegionSync.exe"))
+
+
 if __name__ == "__main__":
     unittest.main()

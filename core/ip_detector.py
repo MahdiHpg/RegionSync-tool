@@ -1,7 +1,16 @@
-"""تشخیص IP عمومی، موقعیت جغرافیایی و تایم‌زون با پشتیبانی از سرورهای جایگزین."""
+"""تشخیص IP عمومی، موقعیت جغرافیایی و تایم‌زون با کتابخانه‌ی استاندارد پایتون (بدون نیاز به requests)."""
 
 from dataclasses import dataclass
-import requests
+import json
+import ssl
+from urllib.request import Request, urlopen
+
+try:
+    import certifi
+
+    _SSL_CONTEXT = ssl.create_default_context(cafile=certifi.where())
+except Exception:
+    _SSL_CONTEXT = ssl.create_default_context()
 
 
 @dataclass(frozen=True)
@@ -18,15 +27,23 @@ class IPGeoInfo:
     source: str
 
 
+def _http_get_json(url: str, timeout: float = 5.0) -> dict:
+    """ارسال درخواست GET سبک و پارس JSON با کتابخانه‌ی استاندارد."""
+    req = Request(url, headers={"User-Agent": "RegionSync/1.2.0", "Accept": "application/json"})
+    kw = {"timeout": timeout}
+    if url.lower().startswith("https://"):
+        kw["context"] = _SSL_CONTEXT
+    with urlopen(req, **kw) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
 def _fetch_from_ip_api(timeout: float = 5.0) -> IPGeoInfo | None:
     """دریافت اطلاعات از سرویس اصلی ip-api.com."""
     url = (
         "http://ip-api.com/json/"
         "?fields=status,message,country,countryCode,regionName,city,timezone,offset,query"
     )
-    resp = requests.get(url, timeout=timeout)
-    resp.raise_for_status()
-    data = resp.json()
+    data = _http_get_json(url, timeout=timeout)
     if data.get("status") != "success":
         return None
     return IPGeoInfo(
@@ -43,9 +60,7 @@ def _fetch_from_ip_api(timeout: float = 5.0) -> IPGeoInfo | None:
 
 def _fetch_from_ipwhois(timeout: float = 5.0) -> IPGeoInfo | None:
     """سرویس پشتیبان ipwho.is در صورت در دسترس نبودن سرویس اول."""
-    resp = requests.get("https://ipwho.is/", timeout=timeout)
-    resp.raise_for_status()
-    data = resp.json()
+    data = _http_get_json("https://ipwho.is/", timeout=timeout)
     if not data.get("success", False):
         return None
     tz = data.get("timezone") or {}

@@ -23,7 +23,7 @@
 
 برای استفاده از برنامه به **هیچ پیش‌نیازی** (حتی Python یا فونت اضافه) نیاز ندارید:
 
-1. **روش پیشنهادی — نصاب ویندوزی (`RegionSync-Setup-1.1.0.exe`):**
+1. **روش پیشنهادی — نصاب ویندوزی (`RegionSync-Setup-1.2.0.exe`):**
    - فایل نصاب را از بخش [Releases](https://github.com/MahdiHpg/RegionSync-tool/releases) دانلود و اجرا کنید (Next → Install).
    - شورتکات دسکتاپ و منوی Start ساخته می‌شود و می‌توانید اجرای خودکار با ویندوز را هم در همان نصب فعال کنید.
 2. **روش پرتابل — فایل تکی (`RegionSync.exe`):**
@@ -80,7 +80,7 @@ python main.py
 ```
 
 - برای نصب محلی همراه شورتکات منوی Start و دسکتاپ: فایل `install.bat` را اجرا کنید.
-- برای ساخت فایل `RegionSync.exe` و نصاب ویندوزی (`RegionSync-Setup-1.1.0.exe`): فایل `build.bat` را اجرا کنید.
+- برای ساخت فایل `RegionSync.exe` و نصاب ویندوزی (`RegionSync-Setup-1.2.0.exe`): فایل `build.bat` را اجرا کنید.
 
 ---
 

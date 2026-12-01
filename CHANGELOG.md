@@ -2,6 +2,17 @@
 
 All notable changes to **RegionSync** are documented here.
 
+## [1.2.0] - 2026-12-01
+
+### Added
+- Built-in automatic & manual **Update Checker** (`core/updater.py`) with direct in-app update banner and progress indicator
+- Smart update routing: detects **Installed** mode (`Setup.exe` silent in-place upgrade) vs **Portable** mode (streamed download + clean swap without process/file lock conflicts)
+- **"🔄 Check Updates"** button inside Settings
+
+### Performance & Size Optimization
+- Replaced `requests` with Python stdlib `urllib.request` in `core/ip_detector.py` and excluded unused heavy binaries (`numpy`, `cryptography`, `qh3`, `jh2`, `brotlicffi`, `PIL._avif`, `PIL._webp`) from `RegionSync.spec` — dramatically shrinking `RegionSync.exe` size and speeding up launch
+- Gated taskbar overlay Z-order refresh on `GetForegroundWindow()` changes to eliminate unnecessary idle DWM/GPU redraws
+
 ## [1.1.0] - 2026-12-01
 
 ### Added

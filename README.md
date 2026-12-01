@@ -11,7 +11,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-4ade80.svg)](https://www.python.org/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-c084fc.svg)](https://www.microsoft.com/windows)
-[![Release](https://img.shields.io/badge/Release-v1.1.0-fbbf24.svg)](https://github.com/MahdiHpg/RegionSync-tool/releases)
+[![Release](https://img.shields.io/badge/Release-v1.2.0-fbbf24.svg)](https://github.com/MahdiHpg/RegionSync-tool/releases)
 
 [💿 دانلود نصاب ویندوز (Setup.exe)](https://github.com/MahdiHpg/RegionSync-tool/releases) • [📦 نسخه پرتابل (EXE)](https://github.com/MahdiHpg/RegionSync-tool/releases) • [🇮🇷 مستندات کامل فارسی](README.fa.md) • [🐛 گزارش باگ](.github/ISSUE_TEMPLATE/bug_report.md)
 
@@ -37,7 +37,7 @@
 
 برای استفاده از برنامه به **هیچ پیش‌نیازی** (حتی Python یا فونت اضافه) نیاز ندارید:
 
-1. **روش پیشنهادی — نصاب ویندوزی (`RegionSync-Setup-1.1.0.exe`):**
+1. **روش پیشنهادی — نصاب ویندوزی (`RegionSync-Setup-1.2.0.exe`):**
    - فایل نصاب را از بخش [Releases](https://github.com/MahdiHpg/RegionSync-tool/releases) دانلود و اجرا کنید (چند کلیک ساده: Next → Install).
    - شورتکات دسکتاپ و منوی Start ساخته می‌شود و می‌توانید اجرای خودکار با ویندوز را هم همان لحظه فعال کنید.
 2. **روش پرتابل — فایل تکی (`RegionSync.exe`):**
@@ -78,7 +78,7 @@
 
 ### ۷. منوی System Tray و پنل تنظیمات (`⚙`)
 - **System Tray:** با کلیک راست روی آیکون کنار ساعت ویندوز به گزینه‌های **نمایش/مخفی**، **همگام‌سازی فوری**، **بازگشت به تهران** و **خروج** دسترسی دارید.
-- **پنل تنظیمات:** تغییر زبان، فرمت `12h` / `24h`، انتخاب شهر مرجع، **رنگ پس‌زمینه ساعت مینیمایز**، **سلکتور فونت سایز با محدودیت min/max** برای برنامه (`10–15px`) و مینی‌ساعت (`9–16px`)، اجرا با بالا آمدن ویندوز، مینیمایز به Tray، شروع مخفی و همگام‌سازی Culture.
+- **پنل تنظیمات:** تغییر زبان، فرمت `12h` / `24h`، انتخاب شهر مرجع، **رنگ پس‌زمینه ساعت مینیمایز**، **سلکتور فونت سایز با محدودیت min/max** برای برنامه (`10–15px`) و مینی‌ساعت (`9–16px`)، **بررسی و آپدیت مستقیم نسخه جدید (نصبی و پرتابل)**، اجرا با بالا آمدن ویندوز، مینیمایز به Tray، شروع مخفی و همگام‌سازی Culture.
 
 </div>
 
@@ -99,7 +99,7 @@ Many apps and services (Microsoft Store, Xbox App, regional software, AI tools, 
 
 You do **not** need Python, fonts, or any external runtime installed:
 
-1. **Recommended — Windows Installer (`RegionSync-Setup-1.1.0.exe`):**
+1. **Recommended — Windows Installer (`RegionSync-Setup-1.2.0.exe`):**
    - Download from [Releases](https://github.com/MahdiHpg/RegionSync-tool/releases) and run the setup wizard.
    - Automatically installs RegionSync, adds Start Menu & Desktop shortcuts, and optionally enables auto-start on Windows boot.
 2. **Portable — Single EXE (`RegionSync.exe`):**

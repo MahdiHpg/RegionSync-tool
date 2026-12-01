@@ -1,7 +1,5 @@
 customtkinter>=5.2.0
-pywinstyles>=1.8
 pystray>=0.19.5
-requests>=2.31.0
 tzdata>=2024.1
 pillow>=10.0.0
 pyinstaller>=6.0.0

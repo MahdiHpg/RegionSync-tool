@@ -2,7 +2,7 @@
 ; Developer: Mahdi Heydarpour (https://mahdi-hp.ir/)
 
 #define MyAppName "RegionSync"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.2.0"
 #define MyAppPublisher "Mahdi Heydarpour (mahdi-hp.ir)"
 #define MyAppURL "https://mahdi-hp.ir/"
 #define MyAppExeName "RegionSync.exe"
