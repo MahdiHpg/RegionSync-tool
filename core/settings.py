@@ -9,7 +9,7 @@ import re
 
 _HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.2.1"
 MIN_APP_FONT_SIZE = 10
 MAX_APP_FONT_SIZE = 15
 DEFAULT_APP_FONT_SIZE = 12

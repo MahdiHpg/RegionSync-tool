@@ -162,8 +162,10 @@ class SettingsView(ctk.CTkFrame):
             text="",
             font=ctk.CTkFont(family=FONT_FA, size=11),
             text_color=COLORS["text_secondary"],
+            anchor="e",
+            justify="right",
         )
-        self.city_lbl.pack(anchor="e", padx=8, pady=(4, 3))
+        self.city_lbl.pack(fill="x", padx=8, pady=(4, 3))
 
         self.city_menu = ctk.CTkOptionMenu(
             self.scroll,
@@ -207,8 +209,10 @@ class SettingsView(ctk.CTkFrame):
             text="",
             font=ctk.CTkFont(family=FONT_FA, size=11),
             text_color=COLORS["text_secondary"],
+            anchor="e",
+            justify="right",
         )
-        self.overlay_bg_lbl.pack(anchor="e", padx=8, pady=(8, 4))
+        self.overlay_bg_lbl.pack(fill="x", padx=8, pady=(8, 4))
 
         color_row = ctk.CTkFrame(self.scroll, fg_color="transparent")
         color_row.pack(fill="x", padx=8, pady=(0, 8))
@@ -464,19 +468,28 @@ class SettingsView(ctk.CTkFrame):
             self._select_overlay_color(hex_code)
 
     def apply_language(self, lang: str, current_tz: str) -> None:
-        """بروزرسانی زبان پنل تنظیمات و لیست شهرها."""
+        """بروزرسانی زبان پنل تنظیمات، جهت RTL/LTR و لیست شهرها."""
         self._lang = lang
-        self.lang_seg.set("فارسی" if lang == "fa" else "English")
+        is_fa = lang == "fa"
+        lbl_anchor = "e" if is_fa else "w"
+        lbl_justify = "right" if is_fa else "left"
+
+        self.lang_seg.set("فارسی" if is_fa else "English")
         self.title_lbl.configure(text=t(lang, "settings_title"))
         self.back_btn.configure(text=f"← {t(lang, 'back_btn')}")
         self.lang_lbl.configure(text=t(lang, "lang_label"))
         self.fmt_lbl.configure(text=t(lang, "hour_format_label"))
-        self.city_lbl.configure(text=t(lang, "city_label"))
+        self.city_lbl.configure(
+            text=t(lang, "city_label"), anchor=lbl_anchor, justify=lbl_justify
+        )
+        self.city_menu.configure(anchor=lbl_anchor)
         self.startup_sw.configure(text=t(lang, "startup_switch"))
         self.tray_sw.configure(text=t(lang, "tray_switch"))
         self.start_min_sw.configure(text=t(lang, "start_min_switch"))
         self.culture_sw.configure(text=t(lang, "culture_switch_set"))
-        self.overlay_bg_lbl.configure(text=t(lang, "overlay_bg_label"))
+        self.overlay_bg_lbl.configure(
+            text=t(lang, "overlay_bg_label"), anchor=lbl_anchor, justify=lbl_justify
+        )
         self.custom_color_btn.configure(text=t(lang, "custom_color_btn"))
         self.app_font_lbl.configure(text=t(lang, "app_font_label"))
         self.ov_font_lbl.configure(text=t(lang, "overlay_font_label"))

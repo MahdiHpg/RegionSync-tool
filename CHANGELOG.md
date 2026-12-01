@@ -2,6 +2,11 @@
 
 All notable changes to **RegionSync** are documented here.
 
+## [1.2.1] - 2026-12-01
+
+### Fixed
+- Fixed Settings panel RTL alignment for Persian (`anchor="e"`, `justify="right"`) and ensured the Reference City selector label is always clearly visible
+
 ## [1.2.0] - 2026-12-01
 
 ### Added
