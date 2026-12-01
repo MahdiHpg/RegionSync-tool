@@ -28,8 +28,8 @@ from ui.theme import COLORS, CORNER_RADIUS, WINDOW_WIDTH, load_bundled_fonts
 from ui.tray_manager import TrayManager
 
 COMPACT_HEIGHT = 204
-MIN_WINDOW_W = 290
-MIN_WINDOW_H = 300
+MIN_WINDOW_W = 375
+MIN_WINDOW_H = 380
 MAX_WINDOW_W = 680
 MAX_WINDOW_H = 820
 
@@ -76,6 +76,7 @@ class RegionSyncApp(ctk.CTk):
             saved_y=self._settings.overlay_y,
             saved_w=self._settings.overlay_width,
             saved_h=self._settings.overlay_height,
+            bg_color=self._settings.overlay_bg_color,
             on_click_open=self._show_from_tray,
             on_geometry_save=self._on_overlay_geometry_saved,
         )
@@ -139,6 +140,7 @@ class RegionSyncApp(ctk.CTk):
             lang=lang,
             is_admin_mode=is_admin(),
             on_toggle_topmost=self._toggle_topmost,
+            on_toggle_language=self._toggle_language,
             on_toggle_settings=self._toggle_settings,
             on_minimize_tray=self._hide_to_tray,
             on_toggle_compact=self._toggle_compact,
@@ -193,6 +195,7 @@ class RegionSyncApp(ctk.CTk):
             on_tray_toggle=self._on_tray_toggle,
             on_start_min_toggle=self._on_start_min_toggle,
             on_culture_toggle=self._on_culture_toggle,
+            on_overlay_bg_change=self._on_overlay_bg_change,
         )
 
         # دستگیره‌ی ریسایز در گوشه‌ی پایین-راست ویجت
@@ -291,6 +294,12 @@ class RegionSyncApp(ctk.CTk):
     def _hide_to_tray(self) -> None:
         self.withdraw()
         self.taskbar_clock.show_overlay()
+        self._schedule_overlay_topmost()
+
+    def _schedule_overlay_topmost(self) -> None:
+        if self.state() == "withdrawn":
+            self.taskbar_clock.keep_on_top()
+            self.after(250, self._schedule_overlay_topmost)
 
     def _show_from_tray(self) -> None:
         self.taskbar_clock.hide_overlay()
@@ -346,6 +355,10 @@ class RegionSyncApp(ctk.CTk):
         self.taskbar_clock.hide_overlay()
         self.tray.stop()
         self.destroy()
+
+    def _toggle_language(self) -> None:
+        next_lang = "en" if self._settings.language == "fa" else "fa"
+        self._on_language_change(next_lang)
 
     def _on_language_change(self, lang: str) -> None:
         self._settings.language = lang
@@ -409,6 +422,11 @@ class RegionSyncApp(ctk.CTk):
         self.action_bar.set_sync_culture(enabled)
         self.settings_view.sync_vars(self._settings)
 
+    def _on_overlay_bg_change(self, bg_color: str) -> None:
+        self._settings.overlay_bg_color = bg_color
+        save_settings(self._settings)
+        self.taskbar_clock.set_bg_color(bg_color)
+
     def _handle_elevate(self) -> None:
         if relaunch_as_admin():
             self._quit_completely()
@@ -426,8 +444,6 @@ class RegionSyncApp(ctk.CTk):
             self.clock_card.refresh_clock()
         else:
             self.taskbar_clock.refresh_clock()
-            if self._tick_count % 5 == 0:
-                self.taskbar_clock.keep_on_top()
 
         self.tray.update_clock()
         self.after(1000, self._start_clock_loop)

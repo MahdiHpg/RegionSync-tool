@@ -12,7 +12,7 @@ if %errorlevel% neq 0 (
 )
 
 echo [1/2] Building RegionSync.exe...
-pyinstaller --noconfirm --onefile --windowed --uac-admin --name "RegionSync" --icon "assets/icon.ico" --add-data "core;core" --add-data "ui;ui" --add-data "assets;assets" main.py
+pyinstaller --noconfirm --noupx --onefile --windowed --uac-admin --name "RegionSync" --icon "assets/icon.ico" --add-data "core;core" --add-data "ui;ui" --add-data "assets;assets" main.py
 
 if %errorlevel% neq 0 (
     echo [ERROR] PyInstaller build failed.
@@ -24,6 +24,7 @@ echo [OK] Built dist\RegionSync.exe
 set "ISCC="
 if exist "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" set "ISCC=C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
 if exist "C:\Program Files\Inno Setup 6\ISCC.exe" set "ISCC=C:\Program Files\Inno Setup 6\ISCC.exe"
+if exist "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" set "ISCC=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
 
 if defined ISCC (
     echo [2/2] Compiling Windows Installer with Inno Setup...

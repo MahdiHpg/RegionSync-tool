@@ -22,10 +22,32 @@ def get_taskbar_geometry() -> tuple[int, int, int]:
     return sw, tb_top, tb_h
 
 
+def _compute_overlay_palette(bg_hex: str) -> tuple[str, str, str]:
+    """محاسبه‌ی رنگ پس‌زمینه، رنگ هاور و رنگ متن خوانا از روی کد رنگ هگز."""
+    clean = bg_hex.strip().lstrip("#")
+    if len(clean) != 6:
+        clean = "202020"
+    try:
+        r = int(clean[0:2], 16)
+        g = int(clean[2:4], 16)
+        b = int(clean[4:6], 16)
+    except ValueError:
+        r, g, b = 32, 32, 32
+
+    luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+    is_light = luminance > 0.58
+    text_color = "#0f172a" if is_light else "#ffffff"
+    delta = -18 if is_light else 16
+    hr = max(0, min(255, r + delta))
+    hg = max(0, min(255, g + delta))
+    hb = max(0, min(255, b + delta))
+    return f"#{r:02x}{g:02x}{b:02x}", f"#{hr:02x}{hg:02x}{hb:02x}", text_color
+
+
 class TaskbarClockOverlay(ctk.CTkToplevel):
     """ساعت شناور با ظاهر، فونت و فرمت دقیق ساعت ویندوز ۱۱ طبق ریجن انتخابی."""
 
-    MIN_W = 76
+    MIN_W = 72
     MIN_H = 34
     MAX_W = 220
     MAX_H = 72
@@ -41,6 +63,7 @@ class TaskbarClockOverlay(ctk.CTkToplevel):
         saved_y: int | None,
         saved_w: int,
         saved_h: int | None,
+        bg_color: str,
         on_click_open: Callable[[], None],
         on_geometry_save: Callable[[int, int, int, int], None],
     ) -> None:
@@ -48,6 +71,9 @@ class TaskbarClockOverlay(ctk.CTkToplevel):
         self._lang = lang
         self._clock_tz = clock_tz
         self._use_24h = use_24h
+        self._bg_color, self._hover_color, self._text_color = _compute_overlay_palette(
+            bg_color
+        )
         self._on_click_open = on_click_open
         self._on_geometry_save = on_geometry_save
         self._drag_start_x = 0
@@ -63,7 +89,7 @@ class TaskbarClockOverlay(ctk.CTkToplevel):
         self._width = max(self.MIN_W, min(self.MAX_W, saved_w))
         default_h = max(36, tb_h - 6)
         self._height = max(self.MIN_H, min(self.MAX_H, saved_h or default_h))
-        default_x = sw - self._width - 46
+        default_x = sw - self._width - 42
         default_y = tb_top + 3
 
         pos_x = saved_x if saved_x is not None else default_x
@@ -71,25 +97,25 @@ class TaskbarClockOverlay(ctk.CTkToplevel):
 
         self.overrideredirect(True)
         self.attributes("-topmost", True)
-        self.configure(fg_color="#202020")
+        self.configure(fg_color=self._bg_color)
         self.geometry(f"{self._width}x{self._height}+{pos_x}+{pos_y}")
 
         self.box = ctk.CTkFrame(
             self,
-            fg_color="#202020",
+            fg_color=self._bg_color,
             corner_radius=5,
             border_width=0,
         )
         self.box.pack(fill="both", expand=True)
 
         self.inner = ctk.CTkFrame(self.box, fg_color="transparent")
-        self.inner.pack(expand=True, fill="both", padx=8, pady=3)
+        self.inner.pack(expand=True, fill="both", padx=(4, 10), pady=(2, 3))
 
         self.time_lbl = ctk.CTkLabel(
             self.inner,
             text="--:--",
             font=ctk.CTkFont(family=self.WIN_FONT, size=12),
-            text_color="#ffffff",
+            text_color=self._text_color,
             height=16,
         )
         self.time_lbl.pack(anchor="e", pady=(1, 0))
@@ -98,7 +124,7 @@ class TaskbarClockOverlay(ctk.CTkToplevel):
             self.inner,
             text="",
             font=ctk.CTkFont(family=self.WIN_FONT, size=12),
-            text_color="#ffffff",
+            text_color=self._text_color,
             height=16,
         )
         self.date_lbl.pack(anchor="e", pady=(0, 1))
@@ -107,13 +133,24 @@ class TaskbarClockOverlay(ctk.CTkToplevel):
         self.grip = ctk.CTkLabel(
             self.box,
             text="⌟",
-            font=ctk.CTkFont(family=self.WIN_FONT, size=9),
-            text_color="#202020",
-            width=10,
-            height=10,
+            font=ctk.CTkFont(family=self.WIN_FONT, size=8),
+            text_color=self._bg_color,
+            width=8,
+            height=8,
             cursor="size_nw_se",
         )
-        self.grip.place(relx=1.0, rely=1.0, anchor="se", x=-1, y=0)
+        self.grip.place(relx=1.0, rely=1.0, anchor="se", x=0, y=1)
+
+        # دستگیره‌ی مخفی لبه‌ی چپ برای تنظیم عرض بدون تداخل با آیکون صدا
+        self.left_grip = ctk.CTkFrame(
+            self.box,
+            fg_color="transparent",
+            width=5,
+            cursor="sb_h_double_arrow",
+        )
+        self.left_grip.place(relx=0.0, rely=0.0, relheight=1.0, anchor="nw")
+        self._resizing_left = False
+        self._start_x = 0
 
         for w in (self, self.box, self.inner, self.time_lbl, self.date_lbl):
             w.bind("<ButtonPress-1>", self._on_press)
@@ -128,21 +165,38 @@ class TaskbarClockOverlay(ctk.CTkToplevel):
         self.grip.bind("<Enter>", self._on_hover_enter)
         self.grip.bind("<Leave>", self._on_hover_leave)
 
+        self.left_grip.bind("<ButtonPress-1>", self._on_left_resize_press)
+        self.left_grip.bind("<B1-Motion>", self._on_left_resize_motion)
+        self.left_grip.bind("<ButtonRelease-1>", self._on_left_resize_release)
+        self.left_grip.bind("<Enter>", self._on_hover_enter)
+        self.left_grip.bind("<Leave>", self._on_hover_leave)
+
         self.withdraw()
         self._apply_dynamic_font()
         self.refresh_clock()
 
     def _on_hover_enter(self, _event) -> None:
-        self.box.configure(fg_color="#2d2d2d")
+        self.box.configure(fg_color=self._hover_color)
         self.grip.configure(text_color="#9ca3af")
 
     def _on_hover_leave(self, _event) -> None:
-        self.box.configure(fg_color="#202020")
-        self.grip.configure(text_color="#202020")
+        self.box.configure(fg_color=self._bg_color)
+        self.grip.configure(text_color=self._bg_color)
+
+    def set_bg_color(self, bg_color: str) -> None:
+        """تغییر آنی رنگ پس‌زمینه و رنگ متن مینی‌ساعت."""
+        self._bg_color, self._hover_color, self._text_color = _compute_overlay_palette(
+            bg_color
+        )
+        self.configure(fg_color=self._bg_color)
+        self.box.configure(fg_color=self._bg_color)
+        self.time_lbl.configure(text_color=self._text_color)
+        self.date_lbl.configure(text_color=self._text_color)
+        self.grip.configure(text_color=self._bg_color)
 
     def _apply_dynamic_font(self) -> None:
         scale = min(self._width / 88, self._height / 42)
-        sz = max(11, min(18, int(12 * scale)))
+        sz = max(10, min(18, int(11 * scale)))
         font = ctk.CTkFont(family=self.WIN_FONT, size=sz)
         self.time_lbl.configure(font=font)
         self.date_lbl.configure(font=font)
@@ -238,6 +292,32 @@ class TaskbarClockOverlay(ctk.CTkToplevel):
 
     def _on_resize_release(self, event) -> None:
         self._resizing = False
+        self._on_geometry_save(
+            self.winfo_x(), self.winfo_y(), self._width, self._height
+        )
+        return "break"
+
+    def _on_left_resize_press(self, event) -> None:
+        self._resizing_left = True
+        self._drag_start_x = event.x_root
+        self._start_w = self._width
+        self._start_x = self.winfo_x()
+        return "break"
+
+    def _on_left_resize_motion(self, event) -> None:
+        if not self._resizing_left:
+            return "break"
+        dx = event.x_root - self._drag_start_x
+        new_w = max(self.MIN_W, min(self.MAX_W, self._start_w - dx))
+        actual_dx = self._start_w - new_w
+        new_x = self._start_x + actual_dx
+        self._width = new_w
+        self.geometry(f"{new_w}x{self._height}+{new_x}+{self.winfo_y()}")
+        self._apply_dynamic_font()
+        return "break"
+
+    def _on_left_resize_release(self, event) -> None:
+        self._resizing_left = False
         self._on_geometry_save(
             self.winfo_x(), self.winfo_y(), self._width, self._height
         )

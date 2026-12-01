@@ -9,7 +9,7 @@ def _acquire_single_instance_lock() -> object | None:
     """ایجاد Mutex در سطح ویندوز تا دو نسخه‌ی همزمان منابع مصرف نکنند."""
     try:
         kernel32 = ctypes.windll.kernel32
-        handle = kernel32.CreateMutexW(None, False, "Global\\RegionSyncSingleInstanceMutex")
+        handle = kernel32.CreateMutexW(None, False, "Local\\RegionSyncSingleInstanceMutex")
         ERROR_ALREADY_EXISTS = 183
         if kernel32.GetLastError() == ERROR_ALREADY_EXISTS:
             if handle:

@@ -4,6 +4,17 @@ from dataclasses import asdict, dataclass
 import json
 import os
 from pathlib import Path
+import re
+
+
+_HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def _normalize_hex_color(value: object, fallback: str = "#202020") -> str:
+    """اعتبارسنجی کد رنگ هگز ۶ رقمی."""
+    if isinstance(value, str) and _HEX_COLOR_RE.match(value.strip()):
+        return value.strip().lower()
+    return fallback
 
 
 def get_app_data_dir() -> Path:
@@ -34,9 +45,10 @@ class AppSettings:
     run_on_startup: bool = False
     overlay_x: int | None = None
     overlay_y: int | None = None
-    overlay_width: int = 88
+    overlay_width: int = 82
     overlay_height: int | None = None
-    window_width: int = 340
+    overlay_bg_color: str = "#202020"
+    window_width: int = 375
     window_height: int = 465
     window_x: int | None = None
     window_y: int | None = None
@@ -61,12 +73,15 @@ def load_settings() -> AppSettings:
             run_on_startup=bool(raw.get("run_on_startup", defaults.run_on_startup)),
             overlay_x=raw.get("overlay_x") if isinstance(raw.get("overlay_x"), int) else None,
             overlay_y=raw.get("overlay_y") if isinstance(raw.get("overlay_y"), int) else None,
-            overlay_width=max(84, int(raw.get("overlay_width", defaults.overlay_width))),
-            overlay_height=raw.get("overlay_height")
+            overlay_width=max(72, int(raw.get("overlay_width", defaults.overlay_width))),
+            overlay_height=max(34, raw.get("overlay_height"))
             if isinstance(raw.get("overlay_height"), int)
             else None,
-            window_width=max(290, int(raw.get("window_width", defaults.window_width))),
-            window_height=max(300, int(raw.get("window_height", defaults.window_height))),
+            overlay_bg_color=_normalize_hex_color(
+                raw.get("overlay_bg_color"), defaults.overlay_bg_color
+            ),
+            window_width=max(375, int(raw.get("window_width", defaults.window_width))),
+            window_height=max(380, int(raw.get("window_height", defaults.window_height))),
             window_x=raw.get("window_x") if isinstance(raw.get("window_x"), int) else None,
             window_y=raw.get("window_y") if isinstance(raw.get("window_y"), int) else None,
         )

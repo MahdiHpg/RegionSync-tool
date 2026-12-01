@@ -16,6 +16,7 @@ class HeaderBar(ctk.CTkFrame):
         lang: str,
         is_admin_mode: bool,
         on_toggle_topmost: Callable[[], bool],
+        on_toggle_language: Callable[[], None],
         on_toggle_settings: Callable[[], None],
         on_minimize_tray: Callable[[], None],
         on_toggle_compact: Callable[[], None],
@@ -32,10 +33,10 @@ class HeaderBar(ctk.CTkFrame):
         self.title_label = ctk.CTkLabel(
             self,
             text="🌐 RegionSync",
-            font=ctk.CTkFont(family=FONT_UI, size=13, weight="bold"),
+            font=ctk.CTkFont(family=FONT_UI, size=12, weight="bold"),
             text_color=COLORS["accent_cyan"],
         )
-        self.title_label.pack(side="left", padx=(6, 4))
+        self.title_label.pack(side="left", padx=(4, 2))
 
         if is_admin_mode:
             self.admin_badge = ctk.CTkLabel(
@@ -45,10 +46,10 @@ class HeaderBar(ctk.CTkFrame):
                 text_color=COLORS["accent_green"],
                 fg_color="#052e16",
                 corner_radius=6,
-                width=46,
+                width=42,
                 height=18,
             )
-            self.admin_badge.pack(side="left", padx=4)
+            self.admin_badge.pack(side="left", padx=2)
         else:
             self.admin_badge = ctk.CTkButton(
                 self,
@@ -59,10 +60,10 @@ class HeaderBar(ctk.CTkFrame):
                 fg_color="#451a03",
                 hover_color="#78350f",
                 corner_radius=6,
-                width=62,
+                width=56,
                 height=20,
             )
-            self.admin_badge.pack(side="left", padx=4)
+            self.admin_badge.pack(side="left", padx=2)
 
         self.close_btn = ctk.CTkButton(
             self,
@@ -134,6 +135,20 @@ class HeaderBar(ctk.CTkFrame):
         )
         self.pin_btn.pack(side="right", padx=1)
 
+        self.lang_btn = ctk.CTkButton(
+            self,
+            text="EN" if lang == "fa" else "فا",
+            command=on_toggle_language,
+            width=36,
+            height=22,
+            corner_radius=7,
+            fg_color=COLORS["btn_secondary"],
+            hover_color=COLORS["btn_secondary_hover"],
+            text_color=COLORS["accent_cyan"],
+            font=ctk.CTkFont(family=FONT_FA, size=10, weight="bold"),
+        )
+        self.lang_btn.pack(side="right", padx=(1, 2))
+
     def _handle_pin(self) -> None:
         is_top = self._on_toggle_topmost()
         if is_top:
@@ -158,6 +173,7 @@ class HeaderBar(ctk.CTkFrame):
 
     def apply_language(self, lang: str) -> None:
         self._lang = lang
+        self.lang_btn.configure(text="EN" if lang == "fa" else "فا")
         if self._is_admin_mode:
             self.admin_badge.configure(text=t(lang, "admin_badge"))
         else:
