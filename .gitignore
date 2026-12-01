@@ -17,6 +17,7 @@ dist/
 # Local User Data & Backups
 settings.json
 region_backup.json
+photos/
 
 # Secrets, Agent Rules & Personal Files
 .env
