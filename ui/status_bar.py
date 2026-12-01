@@ -53,6 +53,14 @@ class StatusBar(ctk.CTkFrame):
 
         self.apply_language(lang)
 
+    def apply_font_size(self, base_size: int) -> None:
+        delta = max(-2, min(3, base_size - 12))
+        self.sys_key.configure(font=ctk.CTkFont(family=FONT_FA, size=max(9, 10 + delta)))
+        self.sys_val.configure(
+            font=ctk.CTkFont(family=FONT_UI, size=max(9, 10 + delta), weight="bold")
+        )
+        self.msg_label.configure(font=ctk.CTkFont(family=FONT_FA, size=11 + delta))
+
     def apply_language(self, lang: str) -> None:
         self._lang = lang
         self.sys_key.configure(text=t(lang, "sys_state_label"))

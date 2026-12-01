@@ -9,6 +9,23 @@ import re
 
 _HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
+APP_VERSION = "1.1.0"
+MIN_APP_FONT_SIZE = 10
+MAX_APP_FONT_SIZE = 15
+DEFAULT_APP_FONT_SIZE = 12
+MIN_OVERLAY_FONT_SIZE = 9
+MAX_OVERLAY_FONT_SIZE = 16
+DEFAULT_OVERLAY_FONT_SIZE = 11
+
+
+def _clamp_int(value: object, min_val: int, max_val: int, fallback: int) -> int:
+    """محدودکردن مقدار عددی در بازه‌ی مجاز min..max."""
+    try:
+        num = int(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return fallback
+    return max(min_val, min(max_val, num))
+
 
 def _normalize_hex_color(value: object, fallback: str = "#202020") -> str:
     """اعتبارسنجی کد رنگ هگز ۶ رقمی."""
@@ -48,6 +65,8 @@ class AppSettings:
     overlay_width: int = 82
     overlay_height: int | None = None
     overlay_bg_color: str = "#202020"
+    overlay_font_size: int = DEFAULT_OVERLAY_FONT_SIZE
+    app_font_size: int = DEFAULT_APP_FONT_SIZE
     window_width: int = 375
     window_height: int = 465
     window_x: int | None = None
@@ -79,6 +98,18 @@ def load_settings() -> AppSettings:
             else None,
             overlay_bg_color=_normalize_hex_color(
                 raw.get("overlay_bg_color"), defaults.overlay_bg_color
+            ),
+            overlay_font_size=_clamp_int(
+                raw.get("overlay_font_size"),
+                MIN_OVERLAY_FONT_SIZE,
+                MAX_OVERLAY_FONT_SIZE,
+                defaults.overlay_font_size,
+            ),
+            app_font_size=_clamp_int(
+                raw.get("app_font_size"),
+                MIN_APP_FONT_SIZE,
+                MAX_APP_FONT_SIZE,
+                defaults.app_font_size,
             ),
             window_width=max(375, int(raw.get("window_width", defaults.window_width))),
             window_height=max(380, int(raw.get("window_height", defaults.window_height))),

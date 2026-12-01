@@ -77,6 +77,15 @@ class IPCard(ctk.CTkFrame):
         val_lbl.pack(side="left")
         return key_lbl, val_lbl
 
+    def apply_font_size(self, base_size: int) -> None:
+        delta = max(-2, min(3, base_size - 12))
+        sz = 11 + delta
+        self.title_lbl.configure(font=ctk.CTkFont(family=FONT_FA, size=sz, weight="bold"))
+        for lbl in (self.ip_key, self.loc_key, self.tz_key):
+            lbl.configure(font=ctk.CTkFont(family=FONT_FA, size=sz))
+        for lbl in (self.ip_val, self.loc_val, self.tz_val):
+            lbl.configure(font=ctk.CTkFont(family=FONT_UI, size=sz, weight="bold"))
+
     def apply_language(self, lang: str) -> None:
         self._lang = lang
         self.title_lbl.configure(text=t(lang, "ip_card_title"))

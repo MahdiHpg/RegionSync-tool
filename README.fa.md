@@ -4,7 +4,7 @@
 
 **ویجت سبک، دوزبانه و هوشمند برای همگام‌سازی یک‌کلیک تایم‌زون و ریجن ویندوز با IP فعلی VPN**
 
-[🇬🇧 English README](README.md) • [💿 دانلود نصاب ویندوز (Setup.exe)](https://github.com/MahdiHpg/RegionSync-tool/releases/tag/v1.0.0) • [📦 دانلود نسخه پرتابل (EXE)](https://github.com/MahdiHpg/RegionSync-tool/releases/tag/v1.0.0)
+[🇬🇧 English README](README.md) • [💿 دانلود نصاب ویندوز (Setup.exe)](https://github.com/MahdiHpg/RegionSync-tool/releases) • [📦 دانلود نسخه پرتابل (EXE)](https://github.com/MahdiHpg/RegionSync-tool/releases)
 
 ---
 
@@ -23,8 +23,8 @@
 
 برای استفاده از برنامه به **هیچ پیش‌نیازی** (حتی Python یا فونت اضافه) نیاز ندارید:
 
-1. **روش پیشنهادی — نصاب ویندوزی (`RegionSync-Setup-1.0.0.exe`):**
-   - فایل نصاب را از بخش [Releases](https://github.com/MahdiHpg/RegionSync-tool/releases/tag/v1.0.0) دانلود و اجرا کنید (Next → Install).
+1. **روش پیشنهادی — نصاب ویندوزی (`RegionSync-Setup-1.1.0.exe`):**
+   - فایل نصاب را از بخش [Releases](https://github.com/MahdiHpg/RegionSync-tool/releases) دانلود و اجرا کنید (Next → Install).
    - شورتکات دسکتاپ و منوی Start ساخته می‌شود و می‌توانید اجرای خودکار با ویندوز را هم در همان نصب فعال کنید.
 2. **روش پرتابل — فایل تکی (`RegionSync.exe`):**
    - بدون نصب، فقط فایل `RegionSync.exe` را دانلود و اجرا کنید (پنجره‌ی UAC ویندوز را تأیید کنید).
@@ -66,7 +66,7 @@
 
 ### ۷. منوی System Tray و پنل تنظیمات (`⚙`)
 - **System Tray:** با کلیک راست روی آیکون کنار ساعت ویندوز به گزینه‌های **نمایش/مخفی**، **همگام‌سازی فوری**، **بازگشت به تهران** و **خروج** دسترسی دارید.
-- **پنل تنظیمات:** تغییر زبان، فرمت `12h` / `24h`، انتخاب شهر مرجع، **رنگ پس‌زمینه ساعت مینیمایز**، اجرا با بالا آمدن ویندوز، مینیمایز به Tray، شروع مخفی و همگام‌سازی Culture.
+- **پنل تنظیمات:** تغییر زبان، فرمت `12h` / `24h`، انتخاب شهر مرجع، **رنگ پس‌زمینه ساعت مینیمایز**، **سلکتور فونت سایز با محدودیت min/max** برای برنامه (`10–15px`) و مینی‌ساعت (`9–16px`)، اجرا با بالا آمدن ویندوز، مینیمایز به Tray، شروع مخفی و همگام‌سازی Culture.
 
 ---
 
@@ -80,7 +80,7 @@ python main.py
 ```
 
 - برای نصب محلی همراه شورتکات منوی Start و دسکتاپ: فایل `install.bat` را اجرا کنید.
-- برای ساخت فایل `RegionSync.exe` و نصاب ویندوزی (`RegionSync-Setup-1.0.0.exe`): فایل `build.bat` را اجرا کنید.
+- برای ساخت فایل `RegionSync.exe` و نصاب ویندوزی (`RegionSync-Setup-1.1.0.exe`): فایل `build.bat` را اجرا کنید.
 
 ---
 

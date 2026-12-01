@@ -5,7 +5,14 @@ from typing import Callable
 import customtkinter as ctk
 
 from core.i18n import CLOCK_CITIES, get_city_by_tz, t
-from core.settings import AppSettings
+from core.settings import (
+    APP_VERSION,
+    MAX_APP_FONT_SIZE,
+    MAX_OVERLAY_FONT_SIZE,
+    MIN_APP_FONT_SIZE,
+    MIN_OVERLAY_FONT_SIZE,
+    AppSettings,
+)
 from ui.theme import COLORS, FONT_FA, FONT_UI
 
 OVERLAY_COLOR_PRESETS: tuple[str, ...] = (
@@ -34,6 +41,8 @@ class SettingsView(ctk.CTkFrame):
         on_start_min_toggle: Callable[[bool], None],
         on_culture_toggle: Callable[[bool], None],
         on_overlay_bg_change: Callable[[str], None],
+        on_app_font_change: Callable[[int], None],
+        on_overlay_font_change: Callable[[int], None],
     ) -> None:
         super().__init__(
             master,
@@ -52,7 +61,11 @@ class SettingsView(ctk.CTkFrame):
         self._on_start_min_toggle = on_start_min_toggle
         self._on_culture_toggle = on_culture_toggle
         self._on_overlay_bg_change = on_overlay_bg_change
+        self._on_app_font_change = on_app_font_change
+        self._on_overlay_font_change = on_overlay_font_change
         self._overlay_bg_color = settings.overlay_bg_color
+        self._app_font_size = settings.app_font_size
+        self._overlay_font_size = settings.overlay_font_size
 
         # هدر ثابت بالای تنظیمات
         top = ctk.CTkFrame(self, fg_color="transparent")
@@ -230,8 +243,157 @@ class SettingsView(ctk.CTkFrame):
         )
         self.custom_color_btn.pack(side="right", padx=(4, 0))
 
+        # ۶. سلکتور فونت سایز برنامه و مینی‌ساعت (با محدودیت min و max)
+        self.app_font_lbl, self.app_font_val_lbl, self.app_font_minus, self.app_font_plus = (
+            self._make_font_stepper(
+                settings.app_font_size,
+                MIN_APP_FONT_SIZE,
+                MAX_APP_FONT_SIZE,
+                self._step_app_font,
+            )
+        )
+        self.ov_font_lbl, self.ov_font_val_lbl, self.ov_font_minus, self.ov_font_plus = (
+            self._make_font_stepper(
+                settings.overlay_font_size,
+                MIN_OVERLAY_FONT_SIZE,
+                MAX_OVERLAY_FONT_SIZE,
+                self._step_overlay_font,
+            )
+        )
+
+        self.version_lbl = ctk.CTkLabel(
+            self.scroll,
+            text=f"RegionSync v{APP_VERSION} • mahdi-hp.ir",
+            font=ctk.CTkFont(family=FONT_UI, size=10),
+            text_color=COLORS["text_muted"],
+        )
+        self.version_lbl.pack(pady=(6, 4))
+
         self._city_display_to_tz: dict[str, str] = {}
         self.apply_language(settings.language, settings.clock_timezone)
+        self.apply_font_size(settings.app_font_size)
+
+    def _make_font_stepper(
+        self,
+        initial: int,
+        min_val: int,
+        max_val: int,
+        on_step: Callable[[int], None],
+    ) -> tuple[ctk.CTkLabel, ctk.CTkLabel, ctk.CTkButton, ctk.CTkButton]:
+        row = ctk.CTkFrame(self.scroll, fg_color="transparent")
+        row.pack(fill="x", padx=8, pady=4)
+
+        title_lbl = ctk.CTkLabel(
+            row,
+            text="",
+            font=ctk.CTkFont(family=FONT_FA, size=11),
+            text_color=COLORS["text_secondary"],
+        )
+        title_lbl.pack(side="right")
+
+        ctrl = ctk.CTkFrame(row, fg_color=COLORS["surface_alt"], corner_radius=8)
+        ctrl.pack(side="left")
+
+        minus_btn = ctk.CTkButton(
+            ctrl,
+            text="−",
+            command=lambda: on_step(-1),
+            width=24,
+            height=24,
+            corner_radius=6,
+            fg_color="transparent",
+            hover_color=COLORS["btn_secondary_hover"],
+            text_color=COLORS["text_primary"],
+            font=ctk.CTkFont(family=FONT_UI, size=12, weight="bold"),
+        )
+        minus_btn.pack(side="left", padx=(2, 1), pady=2)
+
+        val_lbl = ctk.CTkLabel(
+            ctrl,
+            text=f"{initial}px",
+            width=38,
+            font=ctk.CTkFont(family=FONT_UI, size=11, weight="bold"),
+            text_color=COLORS["accent_cyan"],
+        )
+        val_lbl.pack(side="left", padx=2)
+
+        plus_btn = ctk.CTkButton(
+            ctrl,
+            text="+",
+            command=lambda: on_step(1),
+            width=24,
+            height=24,
+            corner_radius=6,
+            fg_color="transparent",
+            hover_color=COLORS["btn_secondary_hover"],
+            text_color=COLORS["text_primary"],
+            font=ctk.CTkFont(family=FONT_UI, size=12, weight="bold"),
+        )
+        plus_btn.pack(side="left", padx=(1, 2), pady=2)
+
+        self._refresh_stepper_state(initial, min_val, max_val, val_lbl, minus_btn, plus_btn)
+        return title_lbl, val_lbl, minus_btn, plus_btn
+
+    @staticmethod
+    def _refresh_stepper_state(
+        value: int,
+        min_val: int,
+        max_val: int,
+        val_lbl: ctk.CTkLabel,
+        minus_btn: ctk.CTkButton,
+        plus_btn: ctk.CTkButton,
+    ) -> None:
+        val_lbl.configure(text=f"{value}px")
+        minus_btn.configure(state="disabled" if value <= min_val else "normal")
+        plus_btn.configure(state="disabled" if value >= max_val else "normal")
+
+    def _step_app_font(self, delta: int) -> None:
+        new_val = max(MIN_APP_FONT_SIZE, min(MAX_APP_FONT_SIZE, self._app_font_size + delta))
+        if new_val == self._app_font_size:
+            return
+        self._app_font_size = new_val
+        self._refresh_stepper_state(
+            new_val,
+            MIN_APP_FONT_SIZE,
+            MAX_APP_FONT_SIZE,
+            self.app_font_val_lbl,
+            self.app_font_minus,
+            self.app_font_plus,
+        )
+        self._on_app_font_change(new_val)
+
+    def _step_overlay_font(self, delta: int) -> None:
+        new_val = max(
+            MIN_OVERLAY_FONT_SIZE, min(MAX_OVERLAY_FONT_SIZE, self._overlay_font_size + delta)
+        )
+        if new_val == self._overlay_font_size:
+            return
+        self._overlay_font_size = new_val
+        self._refresh_stepper_state(
+            new_val,
+            MIN_OVERLAY_FONT_SIZE,
+            MAX_OVERLAY_FONT_SIZE,
+            self.ov_font_val_lbl,
+            self.ov_font_minus,
+            self.ov_font_plus,
+        )
+        self._on_overlay_font_change(new_val)
+
+    def apply_font_size(self, base_size: int) -> None:
+        delta = max(-2, min(3, base_size - 12))
+        lbl_sz = 11 + delta
+        self.title_lbl.configure(font=ctk.CTkFont(family=FONT_FA, size=13 + delta, weight="bold"))
+        for lbl in (
+            self.lang_lbl,
+            self.fmt_lbl,
+            self.city_lbl,
+            self.overlay_bg_lbl,
+            self.app_font_lbl,
+            self.ov_font_lbl,
+        ):
+            lbl.configure(font=ctk.CTkFont(family=FONT_FA, size=lbl_sz))
+        for sw in (self.startup_sw, self.tray_sw, self.start_min_sw, self.culture_sw):
+            sw.configure(font=ctk.CTkFont(family=FONT_FA, size=lbl_sz))
 
     def _make_switch(
         self, variable: ctk.BooleanVar, command: Callable[[], None]
@@ -298,6 +460,8 @@ class SettingsView(ctk.CTkFrame):
         self.culture_sw.configure(text=t(lang, "culture_switch_set"))
         self.overlay_bg_lbl.configure(text=t(lang, "overlay_bg_label"))
         self.custom_color_btn.configure(text=t(lang, "custom_color_btn"))
+        self.app_font_lbl.configure(text=t(lang, "app_font_label"))
+        self.ov_font_lbl.configure(text=t(lang, "overlay_font_label"))
 
         self._city_display_to_tz.clear()
         display_values: list[str] = []
@@ -321,6 +485,24 @@ class SettingsView(ctk.CTkFrame):
         self.start_min_var.set(settings.start_minimized)
         self.culture_var.set(settings.sync_culture)
         self._overlay_bg_color = settings.overlay_bg_color
+        self._app_font_size = settings.app_font_size
+        self._overlay_font_size = settings.overlay_font_size
+        self._refresh_stepper_state(
+            self._app_font_size,
+            MIN_APP_FONT_SIZE,
+            MAX_APP_FONT_SIZE,
+            self.app_font_val_lbl,
+            self.app_font_minus,
+            self.app_font_plus,
+        )
+        self._refresh_stepper_state(
+            self._overlay_font_size,
+            MIN_OVERLAY_FONT_SIZE,
+            MAX_OVERLAY_FONT_SIZE,
+            self.ov_font_val_lbl,
+            self.ov_font_minus,
+            self.ov_font_plus,
+        )
         for code, btn in self._swatch_btns.items():
             btn.configure(
                 border_color=COLORS["accent_cyan"]

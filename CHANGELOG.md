@@ -2,6 +2,22 @@
 
 All notable changes to **RegionSync** are documented here.
 
+## [1.1.0] - 2026-12-01
+
+### Added
+- Quick **`EN / فا`** language switcher button directly inside the top navbar
+- Customizable background color for the minimized Taskbar Clock Overlay (presets + custom color picker with automatic contrasting text)
+- Min/max clamped **Font Size** steppers in Settings for both the main widget (`10–15px`) and the minimized taskbar clock (`9–16px`)
+- Left-edge resize handle on the Taskbar Clock Overlay + compact `72px` minimum width
+- Official Inno Setup 6 Windows Installer (`RegionSync-Setup-1.1.0.exe`) with zero prerequisites and `shellexec` elevation support
+- Persian-first `README.md` with complete section-by-section user guide and SEO search keywords
+
+### Fixed
+- Scoped single-instance Windows Mutex to `Local\` instead of `Global\` so secondary Windows user accounts launch immediately without blocking
+- Disabled UPX compression in `RegionSync.spec` and `build.bat` to eliminate cold-start Defender scan delays
+- Enforced `375x380` minimum main window size so navbar buttons never clip or hide
+- Restored native taskbar Z-order pinning on a fast `250ms` interval while minimized
+
 ## [1.0.0] - 2026-11-27
 
 ### Added

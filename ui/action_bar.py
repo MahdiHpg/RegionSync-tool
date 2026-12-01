@@ -71,6 +71,14 @@ class ActionBar(ctk.CTkFrame):
 
         self.apply_language(lang)
 
+    def apply_font_size(self, base_size: int) -> None:
+        delta = max(-2, min(3, base_size - 12))
+        self.sync_btn.configure(font=ctk.CTkFont(family=FONT_FA, size=13 + delta, weight="bold"))
+        self.restore_btn.configure(
+            font=ctk.CTkFont(family=FONT_FA, size=11 + delta, weight="bold")
+        )
+        self.culture_switch.configure(font=ctk.CTkFont(family=FONT_FA, size=max(9, 10 + delta)))
+
     def apply_language(self, lang: str) -> None:
         self._lang = lang
         self.restore_btn.configure(text=t(lang, "restore_btn"))

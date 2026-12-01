@@ -107,6 +107,21 @@ class TestSettingsAndTrayIcon(unittest.TestCase):
             self.assertEqual(loaded["language"], "en")
             self.assertEqual(loaded["clock_timezone"], "Europe/Berlin")
 
+    def test_font_size_clamping_bounds(self) -> None:
+        from core.settings import (
+            MAX_APP_FONT_SIZE,
+            MAX_OVERLAY_FONT_SIZE,
+            MIN_APP_FONT_SIZE,
+            MIN_OVERLAY_FONT_SIZE,
+            _clamp_int,
+        )
+
+        self.assertEqual(_clamp_int(5, MIN_APP_FONT_SIZE, MAX_APP_FONT_SIZE, 12), MIN_APP_FONT_SIZE)
+        self.assertEqual(_clamp_int(99, MIN_APP_FONT_SIZE, MAX_APP_FONT_SIZE, 12), MAX_APP_FONT_SIZE)
+        self.assertEqual(_clamp_int(3, MIN_OVERLAY_FONT_SIZE, MAX_OVERLAY_FONT_SIZE, 11), MIN_OVERLAY_FONT_SIZE)
+        self.assertEqual(_clamp_int(40, MIN_OVERLAY_FONT_SIZE, MAX_OVERLAY_FONT_SIZE, 11), MAX_OVERLAY_FONT_SIZE)
+        self.assertEqual(_clamp_int("bad", MIN_APP_FONT_SIZE, MAX_APP_FONT_SIZE, 12), 12)
+
     def test_render_clock_icon(self) -> None:
         img = render_clock_icon("21", "30")
         self.assertEqual(img.size, (64, 64))

@@ -77,6 +77,7 @@ class RegionSyncApp(ctk.CTk):
             saved_w=self._settings.overlay_width,
             saved_h=self._settings.overlay_height,
             bg_color=self._settings.overlay_bg_color,
+            base_font_size=self._settings.overlay_font_size,
             on_click_open=self._show_from_tray,
             on_geometry_save=self._on_overlay_geometry_saved,
         )
@@ -196,7 +197,10 @@ class RegionSyncApp(ctk.CTk):
             on_start_min_toggle=self._on_start_min_toggle,
             on_culture_toggle=self._on_culture_toggle,
             on_overlay_bg_change=self._on_overlay_bg_change,
+            on_app_font_change=self._on_app_font_change,
+            on_overlay_font_change=self._on_overlay_font_change,
         )
+        self._apply_app_font_size(self._settings.app_font_size)
 
         # دستگیره‌ی ریسایز در گوشه‌ی پایین-راست ویجت
         self.resize_grip = ctk.CTkLabel(
@@ -426,6 +430,23 @@ class RegionSyncApp(ctk.CTk):
         self._settings.overlay_bg_color = bg_color
         save_settings(self._settings)
         self.taskbar_clock.set_bg_color(bg_color)
+
+    def _apply_app_font_size(self, size: int) -> None:
+        self.clock_card.apply_font_size(size)
+        self.ip_card.apply_font_size(size)
+        self.action_bar.apply_font_size(size)
+        self.status_bar.apply_font_size(size)
+        self.settings_view.apply_font_size(size)
+
+    def _on_app_font_change(self, size: int) -> None:
+        self._settings.app_font_size = size
+        save_settings(self._settings)
+        self._apply_app_font_size(size)
+
+    def _on_overlay_font_change(self, size: int) -> None:
+        self._settings.overlay_font_size = size
+        save_settings(self._settings)
+        self.taskbar_clock.set_font_size(size)
 
     def _handle_elevate(self) -> None:
         if relaunch_as_admin():

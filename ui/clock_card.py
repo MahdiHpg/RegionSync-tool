@@ -78,6 +78,18 @@ class ClockCard(ctk.CTkFrame):
 
         self.apply_config(lang, clock_tz, use_24h)
 
+    def apply_font_size(self, base_size: int) -> None:
+        delta = max(-2, min(3, base_size - 12))
+        self.city_tag.configure(font=ctk.CTkFont(family=FONT_FA, size=12 + delta, weight="bold"))
+        self.clock_time_label.configure(
+            font=ctk.CTkFont(family=FONT_UI, size=30 + delta * 2, weight="bold")
+        )
+        self.date_label.configure(font=ctk.CTkFont(family=FONT_FA, size=11 + delta))
+        self.win_title.configure(font=ctk.CTkFont(family=FONT_FA, size=11 + delta))
+        self.win_time_label.configure(
+            font=ctk.CTkFont(family=FONT_UI, size=12 + delta, weight="bold")
+        )
+
     def apply_config(self, lang: str, clock_tz: str, use_24h: bool | None = None) -> None:
         self._lang = lang
         self._clock_tz = clock_tz

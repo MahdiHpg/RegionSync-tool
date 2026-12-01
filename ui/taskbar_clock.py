@@ -51,6 +51,8 @@ class TaskbarClockOverlay(ctk.CTkToplevel):
     MIN_H = 34
     MAX_W = 220
     MAX_H = 72
+    MIN_FONT = 9
+    MAX_FONT = 16
     WIN_FONT = "Segoe UI"
 
     def __init__(
@@ -64,6 +66,7 @@ class TaskbarClockOverlay(ctk.CTkToplevel):
         saved_w: int,
         saved_h: int | None,
         bg_color: str,
+        base_font_size: int,
         on_click_open: Callable[[], None],
         on_geometry_save: Callable[[int, int, int, int], None],
     ) -> None:
@@ -71,6 +74,7 @@ class TaskbarClockOverlay(ctk.CTkToplevel):
         self._lang = lang
         self._clock_tz = clock_tz
         self._use_24h = use_24h
+        self._base_font_size = max(self.MIN_FONT, min(self.MAX_FONT, base_font_size))
         self._bg_color, self._hover_color, self._text_color = _compute_overlay_palette(
             bg_color
         )
@@ -195,11 +199,16 @@ class TaskbarClockOverlay(ctk.CTkToplevel):
         self.grip.configure(text_color=self._bg_color)
 
     def _apply_dynamic_font(self) -> None:
-        scale = min(self._width / 88, self._height / 42)
-        sz = max(10, min(18, int(11 * scale)))
+        scale = min(self._width / 82, self._height / 42)
+        sz = max(self.MIN_FONT, min(18, int(round(self._base_font_size * max(0.85, scale)))))
         font = ctk.CTkFont(family=self.WIN_FONT, size=sz)
         self.time_lbl.configure(font=font)
         self.date_lbl.configure(font=font)
+
+    def set_font_size(self, font_size: int) -> None:
+        """تغییر آنی اندازه‌ی فونت مینی‌ساعت با محدودیت min/max."""
+        self._base_font_size = max(self.MIN_FONT, min(self.MAX_FONT, font_size))
+        self._apply_dynamic_font()
 
     def set_config(self, lang: str, clock_tz: str, use_24h: bool | None = None) -> None:
         self._lang = lang
