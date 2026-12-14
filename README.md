@@ -4,22 +4,22 @@
 
 # 🌐 RegionSync
 
-**همگام‌سازی یک‌کلیک تایم‌زون، لوکیشن و ریجن ویندوز با IP فعلی VPN (همراه ساعت زنده تسکبار)**
+**One-Click Windows Timezone, GeoLocation & Region Synchronizer for VPN Users (with Live Taskbar Clock)**
 
-*One-Click Windows Timezone, GeoLocation & Region Synchronizer for VPN Users*
+*همگام‌سازی یک‌کلیک تایم‌زون، لوکیشن و ریجن ویندوز با IP فعلی VPN (همراه ساعت زنده تسکبار)*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-4ade80.svg)](https://www.python.org/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-c084fc.svg)](https://www.microsoft.com/windows)
-[![Release](https://img.shields.io/badge/Release-v1.2.0-fbbf24.svg)](https://github.com/MahdiHpg/RegionSync-tool/releases)
+[![Release](https://img.shields.io/badge/Release-v1.2.1-fbbf24.svg)](https://github.com/MahdiHpg/RegionSync-tool/releases/latest)
 
-[💿 دانلود نصاب ویندوز (Setup.exe)](https://github.com/MahdiHpg/RegionSync-tool/releases) • [📦 نسخه پرتابل (EXE)](https://github.com/MahdiHpg/RegionSync-tool/releases) • [🇮🇷 مستندات کامل فارسی](README.fa.md) • [🐛 گزارش باگ](.github/ISSUE_TEMPLATE/bug_report.md)
+[💿 Download Installer (Setup.exe)](https://github.com/MahdiHpg/RegionSync-tool/releases/latest) • [📦 Portable EXE](https://github.com/MahdiHpg/RegionSync-tool/releases/latest) • [🇮🇷 مستندات کامل فارسی](README.fa.md) • [🐛 Report Bug](.github/ISSUE_TEMPLATE/bug_report.md)
 
 </div>
 
 ---
 
-<details open>
+<details>
 <summary><b>🇮🇷 مستندات و آموزش کامل فارسی (برای باز / بسته شدن کلیک کنید)</b></summary>
 
 <div dir="rtl">
@@ -86,7 +86,7 @@
 
 ---
 
-<details>
+<details open>
 <summary><b>🇬🇧 English Documentation & Full User Guide (Click to Collapse / Expand)</b></summary>
 
 ## 🎯 Why RegionSync?
